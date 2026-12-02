@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# AF
+node_modules/
+frontend/dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+ai-orchestrator/target/
+api-gateway/target/

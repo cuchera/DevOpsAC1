@@ -1,4 +1,18 @@
+# TrilhaIA — AF DevOps e QA
+# Execução (único comando aceito):  docker compose up --build
+#
+# Front-end:        http://localhost:5173
+# API Gateway:      http://localhost:8080   (ponto único de entrada da API)
+# RabbitMQ (painel) http://localhost:15672  (guest / guest)
+# Swagger IA:       http://localhost:8082/swagger-ui.html
+# Swagger ML:       http://localhost:8002/docs
+# Grafana / Prom.:  http://localhost:3000  /  http://localhost:9090
+
+x-segredos: &segredos
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:-trilhaia-token-interno-dev}
+
 services:
+  # ---------------------------------------------------------------- dados e mensageria
   postgres:
     image: postgres:16
     container_name: ac1-postgres
@@ -10,6 +24,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ac1db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   pgadmin:
     image: dpage/pgadmin4
@@ -24,20 +43,62 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
 
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: trilhaia-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  # ---------------------------------------------------------------- LLM local (Spring AI → Ollama)
+  # opcional: docker compose --profile llm up --build  (e LLM_ENABLED=true)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: trilhaia-ollama
+    profiles: ["llm"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  # baixa o modelo uma única vez (fica no volume). Enquanto baixa, a IA responde por regras (fallback).
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: trilhaia-ollama-init
+    profiles: ["llm"]
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && ollama pull ${OLLAMA_MODEL:-qwen2.5:0.5b}"]
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: "no"
+
+  # ---------------------------------------------------------------- aplicações
   app:
     build:
       context: ./AC1
     container_name: ac1-app
     depends_on:
-      - postgres
-      - ai-service
+      postgres:
+        condition: service_healthy
+      ai-service:
+        condition: service_started
     ports:
       - "8081:8080"
     environment:
       SPRING_PROFILES_ACTIVE: postgres
       AI_SERVICE_BASE_URL: http://ai-service:8000
-      # Desafio 6: liga a falha simulada da notificacao (SIMULAR_FALHA_NOTIFICACAO=true)
       APP_NOTIFICACAO_SIMULARINDISPONIBILIDADE: ${SIMULAR_FALHA_NOTIFICACAO:-false}
+    restart: on-failure
 
   ai-service:
     build:
@@ -45,6 +106,74 @@ services:
     container_name: ac1-ai-service
     ports:
       - "8001:8000"
+
+  ml-service:
+    build:
+      context: ./ml-service
+    container_name: trilhaia-ml-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      MODELS_DIR: /models
+      TRAINING_STEP_DELAY_SECONDS: "2"
+    ports:
+      - "8002:8000"
+    volumes:
+      - ml_models:/models
+    restart: on-failure
+
+  ai-orchestrator:
+    build:
+      context: ./ai-orchestrator
+    container_name: trilhaia-ai-orchestrator
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: *segredos
+      DB_URL: jdbc:postgresql://postgres:5432/ac1db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      RABBITMQ_HOST: rabbitmq
+      ML_SERVICE_URL: http://ml-service:8000
+      CORE_URL: http://app:8080
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:0.5b}
+      LLM_ENABLED: ${LLM_ENABLED:-false}
+    ports:
+      - "8082:8082"
+    restart: on-failure
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: trilhaia-api-gateway
+    depends_on:
+      - app
+      - ml-service
+      - ai-orchestrator
+    environment:
+      <<: *segredos
+      JWT_SECRET: ${JWT_SECRET:-trilhaia-segredo-jwt-ambiente-dev-2026-troque-em-producao}
+      CORE_URL: http://app:8080
+      ML_SERVICE_URL: http://ml-service:8000
+      AI_ORCHESTRATOR_URL: http://ai-orchestrator:8082
+    ports:
+      - "8080:8080"
+    restart: on-failure
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: trilhaia-frontend
+    depends_on:
+      - api-gateway
+    ports:
+      - "5173:80"
 
   mosquitto:
     image: eclipse-mosquitto:2
@@ -55,7 +184,7 @@ services:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     restart: unless-stopped
 
-  # Desafio 6 - Observabilidade
+  # ---------------------------------------------------------------- observabilidade (AC2 / Desafio 6)
   prometheus:
     image: prom/prometheus:v2.55.1
     container_name: ac1-prometheus
@@ -84,7 +213,23 @@ services:
     depends_on:
       - prometheus
 
+  # ---------------------------------------------------------------- teste de carga RNF01 (não sobe por padrão)
+  # docker compose --profile carga run --rm k6
+  k6:
+    image: grafana/k6:0.54.0
+    profiles: ["carga"]
+    depends_on:
+      - api-gateway
+    environment:
+      GATEWAY_URL: http://api-gateway:8080
+    volumes:
+      - ./loadtest:/scripts:ro
+    command: ["run", "/scripts/classificacao.js"]
+
 volumes:
   postgres_data:
   pgadmin_data:
   grafana_data:
+  rabbitmq_data:
+  ollama_data:
+  ml_models:

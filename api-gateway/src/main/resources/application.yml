@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+trilhaia:
+  servicos:
+    core: ${CORE_URL:http://localhost:8081}
+    ml: ${ML_SERVICE_URL:http://localhost:8002}
+    ia: ${AI_ORCHESTRATOR_URL:http://localhost:8082}
+  token-interno: ${INTERNAL_TOKEN:trilhaia-token-interno-dev}
+  autenticacao:
+    # HS256 exige segredo com pelo menos 32 bytes
+    segredo-jwt: ${JWT_SECRET:trilhaia-segredo-jwt-ambiente-dev-2026-troque-em-producao}
+    expiracao-minutos: 120
+    # Usuários de demonstração (em produção: IdP como Keycloak/Entra ID)
+    usuarios:
+      - usuario: ana
+        senha: ana123
+        nome: Ana Colaboradora
+        papeis: [COLABORADOR]
+        colaborador-id: 1
+      - usuario: gestor
+        senha: gestor123
+        nome: Gestor de Pessoas
+        papeis: [GESTOR]
+      - usuario: admin
+        senha: admin123
+        nome: Administrador
+        papeis: [ADMIN, GESTOR]
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always

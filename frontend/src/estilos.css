@@ -1,0 +1,53 @@
+:root {
+  --fundo: #f4f6fb; --cartao: #ffffff; --texto: #1d2433; --suave: #5b6478; --linha: #e3e7f0;
+  --primaria: #3b5bdb; --primaria-escura: #2f49b3; --ok: #2b8a3e; --alerta: #e67700; --erro: #c92a2a;
+  --raio: 12px; font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: var(--texto); background: var(--fundo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.container { max-width: 1180px; margin: 0 auto; padding: 20px; }
+header.topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.marca h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+.marca h1 span { color: var(--primaria); }
+.marca p { margin: 2px 0 0; color: var(--suave); font-size: .9rem; }
+.cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(20,30,60,.04); }
+.cartao h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.cartao h3 { margin: 14px 0 8px; font-size: .95rem; }
+.legenda { color: var(--suave); font-size: .85rem; margin: 0 0 14px; }
+.autor { display: inline-block; font-size: .72rem; font-weight: 600; color: var(--primaria); background: #edf1ff; border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: middle; }
+.abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.abas button { background: transparent; border: 1px solid var(--linha); color: var(--suave); }
+.abas button.ativa { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+button { background: var(--primaria); color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: .88rem; }
+button:hover { filter: brightness(.95); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button.secundario { background: #eef1f7; color: var(--texto); }
+button.perigo { background: var(--erro); }
+input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--linha); border-radius: 8px; font: inherit; background: #fff; }
+textarea { min-height: 90px; resize: vertical; }
+label { display: block; font-size: .8rem; font-weight: 600; color: var(--suave); margin-bottom: 4px; }
+.grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.linha-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .duas-colunas { grid-template-columns: 1fr; } }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+th { color: var(--suave); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; }
+.selo { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700; background: #eef1f7; color: var(--suave); }
+.selo.ok { background: #e6f4ea; color: var(--ok); } .selo.alerta { background: #fff4e6; color: var(--alerta); }
+.selo.erro { background: #fdecec; color: var(--erro); } .selo.info { background: #edf1ff; color: var(--primaria); }
+.barra { height: 8px; background: #eef1f7; border-radius: 999px; overflow: hidden; }
+.barra > div { height: 100%; background: var(--primaria); transition: width .4s; }
+.mensagem { padding: 10px 12px; border-radius: 8px; font-size: .86rem; margin-top: 10px; }
+.mensagem.erro { background: #fdecec; color: var(--erro); } .mensagem.ok { background: #e6f4ea; color: var(--ok); }
+.mensagem.alerta { background: #fff4e6; color: var(--alerta); }
+.status-faixa { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .8rem; }
+.ponto { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+.curso { border: 1px solid var(--linha); border-radius: 10px; padding: 12px; }
+.curso strong { display: block; margin-bottom: 4px; }
+.mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .78rem; white-space: pre-wrap; word-break: break-word; background: #f7f8fc; border-radius: 8px; padding: 8px; max-height: 180px; overflow: auto; }
+.acao { border: 1px solid var(--linha); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.acao.bloqueada { border-color: #f5c2c2; background: #fffafa; }
+.justificativa { background: #f7f8fc; border-left: 3px solid var(--primaria); padding: 10px 12px; border-radius: 6px; font-size: .9rem; line-height: 1.5; }
+.login { max-width: 420px; margin: 40px auto; }
+.atalhos button { font-size: .78rem; padding: 6px 10px; }

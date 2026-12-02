@@ -1,0 +1,66 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ai-orchestrator
+  datasource:
+    # Docker: PostgreSQL compartilhado, schema próprio "ia" (dados do serviço isolados do core)
+    url: ${DB_URL:jdbc:h2:mem:iadb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.default_schema: ia
+      hibernate.hbm2ddl.create_namespaces: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    connection-timeout: 2s
+    # confirmação do broker antes de marcar a solicitação como NA_FILA (RNF02)
+    publisher-confirm-type: simple
+  ai:
+    model:
+      chat: ollama
+      # embedding próprio e local (LocalHashingEmbeddingModel) — RAG funciona sem download de modelo
+      embedding: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:qwen2.5:0.5b}
+          temperature: 0.2
+          num-predict: 220
+
+trilhaia:
+  seguranca:
+    # segredo compartilhado com o api-gateway: só o gateway consegue chamar /api/** (RNF03)
+    token-interno: ${INTERNAL_TOKEN:trilhaia-token-interno-dev}
+  servicos:
+    ml-url: ${ML_SERVICE_URL:http://localhost:8002}
+    core-url: ${CORE_URL:http://localhost:8081}
+  llm:
+    habilitado: ${LLM_ENABLED:true}
+    timeout-segundos: ${LLM_TIMEOUT_SECONDS:45}
+  treinamento:
+    reenvio-intervalo-ms: ${TRAINING_RETRY_INTERVAL_MS:5000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
