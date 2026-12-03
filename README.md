@@ -2,14 +2,14 @@
 
 > **Avaliação Final (AF) — DevOps e QA · Estudo de Caso 1 · Facens**
 > Extensão da aplicação da AC1/AC2 (Educação Continuada Gamificada) com **Spring Boot, Spring AI, FastAPI, RabbitMQ e API Gateway**.
-> Data da apresentação: **__/12/2026**
+> Data da apresentação: 02/12/2026
 
 | Integrante (nome completo) | RA | Requisitos implementados | Branch |
 |---|---|---|---|
-| Gabriel _(sobrenome)_ | _RA_ | **RF02** Classificação por ML · **RNF01** Desempenho da classificação | `feature/gabriel-rf02-rnf01` |
-| Leonardo de Arruda Macedo | _RA_ | **RF03** Recomendação com RAG · **RNF04** Evolução independente da IA | `feature/leonardo-base-rf03-rnf04` |
-| Ariane Rosetti | _RA_ | **RF05** Acompanhamento de treinamentos · **RNF02** Aceitar solicitações com ML indisponível | `feature/ariane-rf05-rnf02` |
-| Luiz _(sobrenome)_ | _RA_ | **RF04** Agentes de IA com autorização · **RNF03** Proteção de dados e acesso dos agentes | `feature/luiz-rf04-rnf03` |
+| Gabriel Cuchera | 211614 | **RF02** Classificação por ML · **RNF01** Desempenho da classificação | `feature/gabriel-rf02-rnf01` |
+| Leonardo de Arruda Macedo | 223798 | **RF03** Recomendação com RAG · **RNF04** Evolução independente da IA | `feature/leonardo-base-rf03-rnf04` |
+| Ariane Rosetti | 211656 | **RF05** Acompanhamento de treinamentos · **RNF02** Aceitar solicitações com ML indisponível | `feature/ariane-rf05-rnf02` |
+| Luiz Grosso | 190106 | **RF04** Agentes de IA com autorização · **RNF03** Proteção de dados e acesso dos agentes | `feature/luiz-rf04-rnf03` |
 
 **Tech lead (aprova os pull requests para a `main`):** Leonardo de Arruda Macedo · o PR do próprio tech lead é aprovado por outro integrante (o GitHub não deixa o autor aprovar o próprio PR).
 
